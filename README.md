@@ -92,6 +92,8 @@ previously drifted apart between the two projects.
   write isolation, array-dtype edge cases, `blosclz` compression, `hstouch`/`hsacl`
   CLI regression tests, and dual-mode (h5py/h5pyd) test-suite fixes so `testall.py`
   can be run against real h5py for comparison.
+- Direct mode (`HS_ENDPOINT=local` or `local[n]`), where h5pyd started its own HSDS
+  processes, has been removed.  Run HSDS separately and set the endpoint to its URL.
  
 ### Known Issues
 
@@ -134,35 +136,7 @@ From a release tarball or Git checkout::
 Run `hsconfigure` to setup the connection info (endpoint, username, and password) to HSDS.  
 If you don't have access to an HSDS instance, you can easily setup your own HSDS instance.
 See  https://github.com/HDFGroup/hsds for instructions on installing and running HSDS
-on locally or in the cloud.
-
-Direct Mode
------------
-The h5pyd package can be used without an explicit HSDS connection.  Rather, the storage system will
-be accessed directly.
-  
-To use in direct mode, set the HS_ENDPOINT to "local" (or "local[n]" where n is the number of desired
-sub-processes).  
-
-For direct mode, some additional environment
-variables are needed to be defined:
-
-* ``BUCKET_NAME`` - name of the S3 Bucket, Azure Container, or Posix top level folder
-
-To use "local" mode with S3, define these variables:
-
-* ``AWS_S3_GATEWAY`` - AWS S3 endpoint, e.g.: ``https://s3.us-west-2.amazonaws.com``
-* ``AWS_REGION`` - Region where the Lambda function is installed, e.g.: ``us-west-2``
-* ``AWS_SECRET_ACCESS_KEY`` - Your AWS secret access AWS_SECRET_ACCESS_KEY
-* ``AWS_ACCESS_KEY_ID`` - Your AWS access key ID
-
-To use "local" mode with Azure, defined these variables:
-
-* ``AZURE_CONNECTION_STRING`` - The connection string for your Azure storage account
-
-To use "local" with Posix storage, define these variables:
-
-* ``ROOT_DIR`` - The top level directory used for storage (i.e. the parent directory of "buckets")
+locally or in the cloud.
 
 
 H5PYD Command Line Apps
@@ -209,13 +183,12 @@ avoid it.
 Testing
 -------
 
-By default the test suite will attempt to connect to a local instance of HSDS with the 
-`http://localhost:5101` endpoint.
+The test suite connects to the HSDS endpoint set by `HS_ENDPOINT` (or `hs_endpoint` in
+`.hscfg`); there is no default.
 
-Use the following environment variables as needed to modify the default configuration
-for the test suite:
+Use the following environment variables to configure the test suite:
 
-* ``HS_ENDPOINT`` - "http://127.0.0.1:5000" for HSDS installed locally or appropriate remote endpoint
+* ``HS_ENDPOINT`` - "http://localhost:5101" for HSDS installed locally or appropriate remote endpoint
 * ``HS_USERNAME`` - "test_user1" or your preferred username
 * ``HS_PASSWORD`` - password for above username - "test" for test_user1 with local HSDS install
 * ``TEST2_USERNAME`` - "test_user2" or your preffered username

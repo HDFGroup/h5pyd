@@ -34,11 +34,14 @@ def get_secret(prompt):
     return get_input(prompt)
 
 
+def is_unset(value):
+    """ True for a setting left empty or entered as "none" (any case) """
+    return not value or value.lower() == "none"
+
+
 def masked(value):
     """ how a secret is shown as a default """
-    if not value or value == "None":
-        return "None"
-    return "****"
+    return "None" if is_unset(value) else "****"
 
 
 #
@@ -49,10 +52,10 @@ def saveConfig(username, password, endpoint, api_key):
     filepath = os.path.join(os.path.expanduser("~"), ".hscfg")
     print(f"Saving config file to: {filepath}")
     lines = ["# HDFCloud configuration file"]
-    lines.append(f"hs_endpoint = {endpoint if endpoint else ''}")
-    lines.append(f"hs_username = {username if username else ''}")
-    lines.append(f"hs_password = {password if password else ''}")
-    lines.append(f"hs_api_key = {api_key if api_key else ''}")
+    settings = (("hs_endpoint", endpoint), ("hs_username", username),
+                ("hs_password", password), ("hs_api_key", api_key))
+    for key, value in settings:
+        lines.append(f"{key} = {'' if is_unset(value) else value}")
     # the file holds the password - create it readable by the owner only
     write_private_file(filepath, "\n".join(lines) + "\n")
 
@@ -61,10 +64,6 @@ def saveConfig(username, password, endpoint, api_key):
 # Check to see if we can get a response from the server
 #
 def pingServer(username, password, endpoint, api_key):
-    if not endpoint.startswith("http"):
-        print("endpoint must start with 'http...'")
-        return False
-
     try:
         info = h5pyd.getServerInfo(username=username, password=password, endpoint=endpoint, api_key=api_key)
         if 'state' not in info:
@@ -89,6 +88,9 @@ def pingServer(username, password, endpoint, api_key):
             return False
     except json.decoder.JSONDecodeError:
         print("Unexpected response from server")
+        return False
+    except ValueError as ve:
+        print(ve)
         return False
     return True
 
@@ -147,8 +149,6 @@ def main():
             print("Updated api key")
             hs_api_key = new_api_key
             dirty = True
-        if hs_api_key and hs_api_key.lower() == "none":
-            hs_api_key = None
 
         print("Testing connection...")
         ok = pingServer(hs_username, hs_password, hs_endpoint, hs_api_key)

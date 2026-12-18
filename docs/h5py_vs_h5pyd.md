@@ -112,7 +112,7 @@ connection/auth parameters h5py has no reason to need:
 | Parameter | Purpose |
 |---|---|
 | `domain` (replaces h5py's `name`) | HSDS domain path/URI, e.g. `/home/user/tall.h5` or DNS-style `tall.username.home` |
-| `endpoint` | HSDS server URL (default `http://localhost:5101`) |
+| `endpoint` | HSDS server URL: `http://`, `https://`, or `http+unix://` (defaults to `HS_ENDPOINT`, then `hs_endpoint` in `.hscfg`) |
 | `username` / `password` | HSDS auth credentials |
 | `api_key` | alternate auth for API-key-based server configs |
 | `bucket` | storage bucket/container backing the domain |

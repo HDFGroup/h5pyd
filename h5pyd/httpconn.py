@@ -39,6 +39,31 @@ def eprint(*args, **kwargs):
 
 DEFAULT_TIMEOUT = 180  # seconds - allow time for hsds service to bounce
 
+ENDPOINT_SCHEMES = ("http://", "https://", "http+unix://")
+
+
+def clean_endpoint(endpoint):
+    """ return endpoint without surrounding whitespace or trailing slashes, or raise ValueError
+    if that leaves nothing or something HttpConn can't send requests to """
+    endpoint = (endpoint or "").strip().rstrip("/")
+    if not endpoint:
+        raise ValueError("no endpoint set")
+    lower = endpoint.lower()
+    if lower.startswith(ENDPOINT_SCHEMES):
+        return endpoint
+    # not a well-formed URL, so redact() may miss user:password; hide anything before an "@"
+    shown = redact(endpoint)
+    if "@" in shown:
+        shown = "***" + shown[shown.rindex("@"):]
+    if lower == "local" or lower.startswith("local["):
+        msg = f"endpoint '{shown}': direct mode was removed in h5pyd 1.0.0; "
+        msg += "run HSDS and set the endpoint to its URL, e.g. http://localhost:5101"
+    else:
+        msg = f"endpoint '{shown}' must start with "
+        msg += ", ".join(ENDPOINT_SCHEMES)
+    raise ValueError(msg)
+
+
 """
 def verifyCert(self):
     # default to validate CERT for https requests, unless
@@ -286,10 +311,6 @@ class HttpConn:
             if "hs_endpoint" in cfg:
                 endpoint = cfg["hs_endpoint"]
 
-        # remove the trailing slash on endpoint if it exists
-        if endpoint and endpoint.endswith('/'):
-            endpoint = endpoint.strip('/')
-
         def is_set(value):
             return bool(value) and not (isinstance(value, str) and value.upper() == "NONE")
 
@@ -332,10 +353,7 @@ class HttpConn:
             if "HS_ENDPOINT" in os.environ:
                 endpoint = os.environ["HS_ENDPOINT"]
 
-        if not endpoint:
-            msg = "no endpoint set"
-            raise ValueError(msg)
-
+        endpoint = clean_endpoint(endpoint)
         self._endpoint = endpoint
 
         if isinstance(username, str) and (not username or username.upper() == "NONE"):
@@ -740,7 +758,7 @@ class HttpConn:
         retries = self._retries
         backoff_factor = 1
         status_forcelist = (500, 502, 503, 504)
-        if self._endpoint.startswith("http+unix://"):
+        if self._endpoint.lower().startswith("http+unix://"):
             self.log.debug(f"create unixsocket session: {self._endpoint}")
             s = requests_unixsocket.Session()
         else:

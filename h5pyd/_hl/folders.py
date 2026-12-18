@@ -13,7 +13,6 @@
 from __future__ import absolute_import
 
 import os.path as op
-import time
 import logging
 from ..httpconn import HttpConn
 from .. import config
@@ -97,7 +96,8 @@ class Folder:
         mode
             Access mode: 'r', 'r+', 'w', or 'a'
         endpoint
-            Server endpoint.   Defaults to "http://localhost:5000"
+            Server endpoint: an http://, https://, or http+unix:// URL.  Defaults to the
+            HS_ENDPOINT environment variable, then hs_endpoint in .hscfg
         username
             username for authentication
         password
@@ -201,25 +201,7 @@ class Folder:
         else:
             req = "/"
 
-        # need some special logic for the first request in local mode
-        # to give the sockets time to initialize
-        if endpoint.startswith("local"):
-            connect_backoff = [0.5, 1, 2, 4, 8, 16]
-        else:
-            connect_backoff = []
-
-        connect_try = 0
-
-        while True:
-            try:
-                rsp = self._http_conn.GET(req)
-                break
-            except IOError:
-                if connect_try < len(connect_backoff):
-                    time.sleep(connect_backoff[connect_try])
-                else:
-                    raise
-                connect_try += 1
+        rsp = self._http_conn.GET(req)
 
         if rsp.status_code in (404, 410) and mode in ("w", "w-", "x"):
             # create folder

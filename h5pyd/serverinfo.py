@@ -12,54 +12,18 @@
 
 from __future__ import absolute_import
 
-import time
 from .httpconn import HttpConn
-from . import config
 
 
 def getServerInfo(endpoint=None, username=None, password=None, api_key=None, **kwds):
 
     """ return server state info """
 
-    cfg = config.get_config()  # get credentials from .hscfg file (if found)
+    # http_conn without a domain; HttpConn takes any argument left as None from the config
+    http_conn = HttpConn(None, endpoint=endpoint, username=username, password=password, api_key=api_key)
 
-    kwargs = {}
-    if endpoint is None and "hs_endpoint" in cfg:
-        kwargs["endpoint"] = cfg["hs_endpoint"]
-
-    if username is None and "hs_username" in cfg:
-        kwargs["username"] = cfg["hs_username"]
-
-    if password is None and "hs_password" in cfg:
-        kwargs["password"] = cfg["hs_password"]
-
-    if api_key is None and "hs_api_key" in cfg:
-        kwargs["api_key"] = cfg["hs_api_key"]
-
-    # http_conn without a domain
-    http_conn = HttpConn(None, **kwargs)
-
-    # need some special logic for the first request in local mode
-    # to give the sockets time to initialize
-    if endpoint and endpoint.startswith("local"):
-        connect_backoff = [0.5, 1, 2, 4, 8, 16]
-    else:
-        connect_backoff = []
-
-    connect_try = 0
     http_conn.open()
-
-    while True:
-        try:
-            rsp = http_conn.GET("/about")
-            break
-        except IOError:
-            if connect_try < len(connect_backoff):
-                time.sleep(connect_backoff[connect_try])
-            else:
-                raise
-            connect_try += 1
-
+    rsp = http_conn.GET("/about")
     http_conn.close()
 
     if rsp.status_code == 400:

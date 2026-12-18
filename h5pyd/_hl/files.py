@@ -391,10 +391,6 @@ class File(Group):
         if domain[0] != "/":
             raise IOError(400, "relative paths are not valid")
 
-        # remove the trailing slash on endpoint if it exists
-        if endpoint and endpoint.endswith('/'):
-            endpoint = endpoint.strip('/')
-
         db = Hdf5db(app_logger=self.log)  # initialize hdf5 db
 
         if track_order is None:
@@ -488,7 +484,8 @@ class File(Group):
         mode
             Access mode: 'r', 'r+', 'w', or 'a'
         endpoint
-            Server endpoint.   Defaults to "http://localhost:5101"
+            Server endpoint: an http://, https://, or http+unix:// URL.  Defaults to the
+            HS_ENDPOINT environment variable, then hs_endpoint in .hscfg
         username
             username for authentication
         password
