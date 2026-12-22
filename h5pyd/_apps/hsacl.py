@@ -177,7 +177,7 @@ def main():
                 abort(f"Permission flag: {x} is not valid - must be one of 'crudep'")
             perm_name = perm_abvr[x]
             perm[perm_name] = False
-        logging.info("perm:", perm)
+        logging.info("perm: %s", perm)
 
     # open the domain or folder
     try:

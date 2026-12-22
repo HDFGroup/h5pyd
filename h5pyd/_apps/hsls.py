@@ -627,7 +627,7 @@ def main():
                     h5path = h5path + dataset_path
                     print("using h5path:", h5path)
                 if h5path not in grp:
-                    print("dataset path: {h5path} not found")
+                    print(f"dataset path: {h5path} not found")
                     continue
                 obj = grp[h5path]
                 class_name = obj.__class__.__name__
@@ -651,7 +651,7 @@ def main():
                     h5path = h5path + datatype_path
                     print("using h5path:", h5path)
                 if h5path not in grp:
-                    print("datatype path: {h5path} not found")
+                    print(f"datatype path: {h5path} not found")
                     continue
                 obj = grp[h5path]
                 class_name = obj.__class__.__name__

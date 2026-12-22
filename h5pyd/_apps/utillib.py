@@ -1317,7 +1317,7 @@ def create_dataset(dobj, ctx):
                     new_chunks = [1,]
                     new_chunks.extend(chunks)
                     chunks = tuple(new_chunks)
-                    logging.debug("extend chunks for preappend:", chunks)
+                    logging.debug("extend chunks for preappend: %s", chunks)
             else:
                 if isinstance(chunks, dict):
                     if "dims" in chunks:
